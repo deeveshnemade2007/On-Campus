@@ -1,47 +1,43 @@
 import React, { useState } from 'react';
 import { usePortal } from '../context/PortalContext';
-import { 
-  GraduationCap, 
-  Search, 
-  Filter, 
-  Calendar, 
-  Sparkles, 
-  Ticket, 
-  CheckCircle2, 
-  Building2,
-  Clock,
+import {
+  Search,
+  Calendar,
+  Ticket,
   Layers,
-  Flame
+  Flame,
 } from 'lucide-react';
 import EventCard from '../components/EventCard';
 import TicketModal from '../components/TicketModal';
 import confetti from 'canvas-confetti';
 
 export default function StudentPortal({ activeTab, setActiveTab, onSelectEvent }) {
-  const { 
-    events, 
-    departments, 
-    bookings, 
-    bookSlot, 
-    studentProfile 
+  const {
+    events,
+    departments,
+    bookings,
+    bookSlot,
+    studentProfile,
   } = usePortal();
 
+  // ── ALL hooks must be declared BEFORE any early return (React rules) ──
+  const [selectedDept, setSelectedDept]         = useState('all');
+  const [selectedCategory, setSelectedCategory] = useState('all');
+  const [searchQuery, setSearchQuery]           = useState('');
+  const [activeTicket, setActiveTicket]         = useState(null);
+
+  // Guard: studentProfile is set only after an approved student logs in
   if (!studentProfile) return null;
 
-  const [selectedDept, setSelectedDept] = useState('all');
-  const [selectedCategory, setSelectedCategory] = useState('all');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [activeTicket, setActiveTicket] = useState(null);
-
-  // Filter only published events for student viewing
+  // Filter only HOD-published events for student viewing
   const publishedEvents = events.filter(e => e.status === 'published');
 
   const filteredEvents = publishedEvents.filter(e => {
-    const matchesDept = selectedDept === 'all' || e.departmentId === selectedDept;
+    const matchesDept     = selectedDept === 'all' || e.departmentId === selectedDept;
     const matchesCategory = selectedCategory === 'all' || e.category.toLowerCase() === selectedCategory.toLowerCase();
-    const matchesSearch = e.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          e.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          e.tags?.some(t => t.toLowerCase().includes(searchQuery.toLowerCase()));
+    const matchesSearch   = e.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                            e.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                            e.tags?.some(t => t.toLowerCase().includes(searchQuery.toLowerCase()));
     return matchesDept && matchesCategory && matchesSearch;
   });
 
@@ -50,12 +46,7 @@ export default function StudentPortal({ activeTab, setActiveTab, onSelectEvent }
   const handleBookSlotClick = (event) => {
     const res = bookSlot(event.id);
     if (res.success) {
-      // Trigger festive celebration confetti on successful booking
-      confetti({
-        particleCount: 80,
-        spread: 70,
-        origin: { y: 0.6 }
-      });
+      confetti({ particleCount: 80, spread: 70, origin: { y: 0.6 } });
       setActiveTicket(res.booking);
     } else {
       if (res.booking) {
@@ -66,16 +57,15 @@ export default function StudentPortal({ activeTab, setActiveTab, onSelectEvent }
     }
   };
 
-  // Student's personal bookings list
+  // This student's bookings (matched by email)
   const myConfirmedBookings = bookings.filter(b => b.studentEmail === studentProfile.email);
 
   return (
     <div className="space-y-8 animate-fade-in">
-      
-      {/* Student Navigation Mode */}
+
       {activeTab === 'my-bookings' ? (
-        
-        /* MY BOOKINGS TAB */
+
+        /* ── MY BOOKINGS TAB ── */
         <div className="space-y-6">
           <div className="glass-panel p-6 border-cyan-500/30 flex items-center justify-between">
             <div>
@@ -87,11 +77,7 @@ export default function StudentPortal({ activeTab, setActiveTab, onSelectEvent }
                 Registered student: <strong className="text-white">{studentProfile.name}</strong> ({studentProfile.prn})
               </p>
             </div>
-
-            <button
-              onClick={() => setActiveTab('explore')}
-              className="btn-secondary text-xs"
-            >
+            <button onClick={() => setActiveTab('explore')} className="btn-secondary text-xs">
               Back to All Events
             </button>
           </div>
@@ -108,8 +94,8 @@ export default function StudentPortal({ activeTab, setActiveTab, onSelectEvent }
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {myConfirmedBookings.map((b) => (
-                <div 
-                  key={b.id} 
+                <div
+                  key={b.id}
                   className={`glass-panel p-6 border transition hover:border-cyan-400/50 flex flex-col justify-between ${
                     b.status === 'Confirmed' ? 'border-cyan-500/30' : 'border-rose-500/30 opacity-60'
                   }`}
@@ -123,16 +109,13 @@ export default function StudentPortal({ activeTab, setActiveTab, onSelectEvent }
                         {b.status}
                       </span>
                     </div>
-
                     <h3 className="text-lg font-bold text-white font-heading mb-1">{b.eventTitle}</h3>
                     <p className="text-xs text-gray-400 mb-3">{b.departmentName}</p>
-
                     <div className="bg-white/5 p-3 rounded-xl text-xs space-y-1 text-gray-300 mb-4">
                       <div><strong>Reserved Slot:</strong> {b.timeSlot}</div>
                       <div><strong>Student PRN:</strong> {b.prn}</div>
                     </div>
                   </div>
-
                   {b.status === 'Confirmed' && (
                     <button
                       onClick={() => setActiveTicket(b)}
@@ -150,12 +133,11 @@ export default function StudentPortal({ activeTab, setActiveTab, onSelectEvent }
 
       ) : (
 
-        /* EXPLORE ALL EVENTS TAB */
+        /* ── EXPLORE ALL EVENTS TAB ── */
         <>
-          {/* Top Hero Banner */}
+          {/* Hero Banner */}
           <div className="glass-panel p-6 sm:p-10 relative overflow-hidden border-cyan-500/30 bg-gradient-to-r from-slate-900 via-indigo-950/60 to-purple-950/40">
             <div className="absolute top-0 right-0 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
-
             <div className="relative z-10 max-w-3xl">
               <div className="flex items-center gap-2 text-cyan-400 font-bold text-xs uppercase tracking-wider mb-2">
                 <Flame className="w-4 h-4 text-amber-400 animate-pulse" /> On Campus Student Hub
@@ -164,22 +146,21 @@ export default function StudentPortal({ activeTab, setActiveTab, onSelectEvent }
                 Discover College Events & Reserve Your Slot
               </h1>
               <p className="text-sm text-gray-300 mt-2 leading-relaxed">
-                Explore hackathons, technical masterclasses, robotics competitions, and seminars held across all 8 engineering departments. Instant slot booking with digital venue entry pass.
+                Explore hackathons, technical masterclasses, robotics competitions, and seminars held across all 8 engineering departments.
               </p>
             </div>
           </div>
 
-          {/* Department Filter Tabs (8 Portals) */}
+          {/* Department Filter */}
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-gray-400 uppercase tracking-wider flex items-center gap-1.5">
-                <Layers className="w-4 h-4 text-cyan-400" /> Filter by Department (8 Engineering Departments)
+                <Layers className="w-4 h-4 text-cyan-400" /> Filter by Department
               </span>
               <span className="text-xs text-cyan-400 font-medium">
-                {filteredEvents.length} Events Available
+                {filteredEvents.length} Event{filteredEvents.length !== 1 ? 's' : ''} Available
               </span>
             </div>
-
             <div className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none">
               <button
                 onClick={() => setSelectedDept('all')}
@@ -191,7 +172,6 @@ export default function StudentPortal({ activeTab, setActiveTab, onSelectEvent }
               >
                 All 8 Departments
               </button>
-
               {departments.map((d) => (
                 <button
                   key={d.id}
@@ -209,9 +189,8 @@ export default function StudentPortal({ activeTab, setActiveTab, onSelectEvent }
             </div>
           </div>
 
-          {/* Search & Category Filter Controls */}
+          {/* Search & Category */}
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white/5 p-4 rounded-2xl border border-white/10">
-            {/* Search Bar */}
             <div className="relative w-full sm:w-80">
               <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
@@ -222,8 +201,6 @@ export default function StudentPortal({ activeTab, setActiveTab, onSelectEvent }
                 className="w-full bg-slate-900 border border-white/10 rounded-xl pl-10 pr-3 py-2 text-xs text-white placeholder-gray-500 outline-none focus:border-cyan-400"
               />
             </div>
-
-            {/* Category Pills */}
             <div className="flex items-center gap-1.5 overflow-x-auto w-full sm:w-auto">
               {categories.map((cat) => (
                 <button
@@ -246,7 +223,7 @@ export default function StudentPortal({ activeTab, setActiveTab, onSelectEvent }
             <div className="glass-panel p-12 text-center text-gray-400">
               <Calendar className="w-12 h-12 text-cyan-400 mx-auto mb-3 opacity-30" />
               <h3 className="text-base font-bold text-white mb-1">No Events Found</h3>
-              <p className="text-xs">Try clearing search keywords or department filters.</p>
+              <p className="text-xs">No published events yet. Check back after the coordinator publishes events.</p>
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -265,9 +242,9 @@ export default function StudentPortal({ activeTab, setActiveTab, onSelectEvent }
 
       {/* Digital Pass Ticket Modal */}
       {activeTicket && (
-        <TicketModal 
-          booking={activeTicket} 
-          onClose={() => setActiveTicket(null)} 
+        <TicketModal
+          booking={activeTicket}
+          onClose={() => setActiveTicket(null)}
         />
       )}
 

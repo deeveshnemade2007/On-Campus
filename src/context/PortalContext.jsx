@@ -16,9 +16,9 @@ export const PortalProvider = ({ children }) => {
     return localStorage.getItem('oncampus_dept') || 'ce';
   });
 
-  // ── Events: stored in localStorage so coordinator edits persist on same device
+  // ── Events: fresh key v4 — clears all old stale events
   const [events, setEvents] = useState(() => {
-    const saved = localStorage.getItem('oncampus_events_v3');
+    const saved = localStorage.getItem('oncampus_events_v4');
     return saved ? JSON.parse(saved) : INITIAL_EVENTS;
   });
 
@@ -28,7 +28,7 @@ export const PortalProvider = ({ children }) => {
   });
 
   const [bookings, setBookings] = useState(() => {
-    const saved = localStorage.getItem('oncampus_bookings_v2');
+    const saved = localStorage.getItem('oncampus_bookings_v3');
     return saved ? JSON.parse(saved) : INITIAL_STUDENT_BOOKINGS;
   });
 
@@ -53,9 +53,9 @@ export const PortalProvider = ({ children }) => {
   useEffect(() => { localStorage.setItem('oncampus_auth', isAuthenticated ? 'true' : 'false'); }, [isAuthenticated]);
   useEffect(() => { localStorage.setItem('oncampus_role', currentRole); }, [currentRole]);
   useEffect(() => { localStorage.setItem('oncampus_dept', activeDepartmentId); }, [activeDepartmentId]);
-  useEffect(() => { localStorage.setItem('oncampus_events_v3', JSON.stringify(events)); }, [events]);
+  useEffect(() => { localStorage.setItem('oncampus_events_v4', JSON.stringify(events)); }, [events]);
   useEffect(() => { localStorage.setItem('oncampus_coordinators_v2', JSON.stringify(coordinators)); }, [coordinators]);
-  useEffect(() => { localStorage.setItem('oncampus_bookings_v2', JSON.stringify(bookings)); }, [bookings]);
+  useEffect(() => { localStorage.setItem('oncampus_bookings_v3', JSON.stringify(bookings)); }, [bookings]);
   useEffect(() => { localStorage.setItem('oncampus_students_v1', JSON.stringify(students)); }, [students]);
   useEffect(() => {
     if (studentProfile) localStorage.setItem('oncampus_student_profile', JSON.stringify(studentProfile));

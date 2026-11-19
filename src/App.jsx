@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { PortalProvider, usePortal } from './context/PortalContext';
 import Header from './components/Header';
 import DirectorDashboard from './pages/DirectorDashboard';
@@ -10,26 +10,34 @@ import RoleSelector from './components/RoleSelector';
 import { Building2, Shield, Lock, KeyRound } from 'lucide-react';
 
 function MainApp() {
-  const { currentRole, isAuthenticated, collegeInfo } = usePortal();
-  const [activeTab, setActiveTab] = useState('explore'); // 'explore' | 'my-bookings'
+  const { currentRole, isAuthenticated, studentProfile, logout, collegeInfo } = usePortal();
+  const [activeTab, setActiveTab] = useState('explore');
   const [inspectedEvent, setInspectedEvent] = useState(null);
   const [showAuthGate, setShowAuthGate] = useState(false);
+
+  // If a student session exists from the old system (no studentProfile), clear it
+  useEffect(() => {
+    if (isAuthenticated && currentRole === 'student' && !studentProfile) {
+      logout();
+      setShowAuthGate(true);
+    }
+  }, [isAuthenticated, currentRole, studentProfile]);
 
   const renderRolePortal = () => {
     switch (currentRole) {
       case 'director':
-        return <DirectorDashboard onSelectEvent={setInspectedEvent} />;
+        return <DirectorDashboard />;
       case 'hod':
-        return <HodDashboard onSelectEvent={setInspectedEvent} />;
+        return <HodDashboard />;
       case 'coordinator':
-        return <CoordinatorDashboard onSelectEvent={setInspectedEvent} />;
+        return <CoordinatorDashboard />;
       case 'student':
       default:
         return (
-          <StudentPortal 
-            activeTab={activeTab} 
-            setActiveTab={setActiveTab} 
-            onSelectEvent={setInspectedEvent} 
+          <StudentPortal
+            activeTab={activeTab}
+            setActiveTab={setActiveTab}
+            onSelectEvent={setInspectedEvent}
           />
         );
     }
@@ -37,7 +45,7 @@ function MainApp() {
 
   return (
     <div className="min-h-screen flex flex-col justify-between">
-      
+
       {/* Header Bar */}
       <Header activeTab={activeTab} setActiveTab={setActiveTab} />
 
@@ -98,9 +106,9 @@ function MainApp() {
 
       {/* Event Detail Modal */}
       {inspectedEvent && (
-        <EventDetailModal 
-          event={inspectedEvent} 
-          onClose={() => setInspectedEvent(null)} 
+        <EventDetailModal
+          event={inspectedEvent}
+          onClose={() => setInspectedEvent(null)}
         />
       )}
 

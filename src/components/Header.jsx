@@ -1,12 +1,10 @@
 import React, { useState } from 'react';
 import { usePortal } from '../context/PortalContext';
-import { 
-  Building2, 
-  Crown, 
-  GraduationCap, 
-  UserCheck, 
-  Layers, 
-  RotateCcw,
+import {
+  Building2,
+  Crown,
+  GraduationCap,
+  UserCheck,
   ChevronDown,
   ShieldCheck,
   Ticket,
@@ -16,12 +14,10 @@ import {
 import RoleSelector from './RoleSelector';
 
 export default function Header({ activeTab, setActiveTab }) {
-  const { 
-    currentRole, 
-    activeDepartmentId, 
-    setActiveDepartmentId, 
+  const {
+    currentRole,
+    activeDepartmentId,
     departments,
-    resetDemoData,
     bookings,
     events,
     isAuthenticated,
@@ -95,22 +91,6 @@ export default function Header({ activeTab, setActiveTab }) {
                 {collegeInfo.fullName}
               </p>
             </div>
-          </div>
-
-          {/* Department Selector (When applicable) */}
-          <div className="hidden lg:flex items-center gap-2 bg-white/5 border border-white/10 rounded-xl p-1.5">
-            <Layers className="w-4 h-4 text-cyan-400 ml-2" />
-            <select
-              value={activeDepartmentId}
-              onChange={(e) => setActiveDepartmentId(e.target.value)}
-              className="bg-transparent text-xs text-gray-200 border-none outline-none pr-4 cursor-pointer font-medium"
-            >
-              {departments.map((dept) => (
-                <option key={dept.id} value={dept.id} className="bg-[#121826] text-white">
-                  {dept.shortName} - {dept.name}
-                </option>
-              ))}
-            </select>
           </div>
 
           {/* Actions & Role Switcher */}
