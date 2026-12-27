@@ -15,6 +15,7 @@ import {
   Send,
   Info,
 } from 'lucide-react';
+import { BorderBeam, NumberTicker, SpotlightCard, useAutoAnimateList } from '../components/ui/MotionKit';
 
 export default function DirectorDashboard() {
   const { events, departments, bookings, directorRemarks, addDirectorRemark } = usePortal();
@@ -24,6 +25,7 @@ export default function DirectorDashboard() {
   const [remarkEventId, setRemarkEventId] = useState(null);
   const [remarkText, setRemarkText] = useState('');
   const [detailEvent, setDetailEvent] = useState(null);
+  const [auditListRef] = useAutoAnimateList();
 
   const totalEvents          = events.length;
   const publishedCount       = events.filter(e => e.status === 'published').length;
@@ -58,6 +60,7 @@ export default function DirectorDashboard() {
 
       {/* Top Banner */}
       <div className="glass-panel p-6 sm:p-8 relative overflow-hidden border-amber-500/30">
+        <BorderBeam duration={12} />
         <div className="absolute -right-10 -bottom-10 opacity-10 text-amber-400">
           <Crown className="w-80 h-80" />
         </div>
@@ -93,7 +96,9 @@ export default function DirectorDashboard() {
           </div>
           <div>
             <span className="text-xs text-gray-400 block font-medium">Total College Events</span>
-            <strong className="text-2xl font-extrabold text-white font-heading">{totalEvents}</strong>
+            <strong className="text-2xl font-extrabold text-white font-heading">
+              <NumberTicker value={totalEvents} />
+            </strong>
             <span className="text-[11px] text-emerald-400 block">{publishedCount} Live Published</span>
           </div>
         </div>
@@ -104,7 +109,9 @@ export default function DirectorDashboard() {
           </div>
           <div>
             <span className="text-xs text-gray-400 block font-medium">Total Student Bookings</span>
-            <strong className="text-2xl font-extrabold text-white font-heading">{totalSlotsBooked}</strong>
+            <strong className="text-2xl font-extrabold text-white font-heading">
+              <NumberTicker value={totalSlotsBooked} />
+            </strong>
             <span className="text-[11px] text-purple-300 block">{occupancyPct}% Total Occupancy</span>
           </div>
         </div>
@@ -115,7 +122,9 @@ export default function DirectorDashboard() {
           </div>
           <div>
             <span className="text-xs text-gray-400 block font-medium">HOD Review Queue</span>
-            <strong className="text-2xl font-extrabold text-amber-300 font-heading">{pendingCount}</strong>
+            <strong className="text-2xl font-extrabold text-amber-300 font-heading">
+              <NumberTicker value={pendingCount} />
+            </strong>
             <span className="text-[11px] text-gray-400 block">Awaiting Verification</span>
           </div>
         </div>
@@ -204,7 +213,7 @@ export default function DirectorDashboard() {
             <p className="text-sm font-semibold">No events matching filter.</p>
           </div>
         ) : (
-          <div className="space-y-3">
+          <div ref={auditListRef} className="space-y-3">
             {filteredEvents.map((evt) => {
               const dirRemark = directorRemarks?.[evt.id];
               const isDetailOpen = detailEvent?.id === evt.id;

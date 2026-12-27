@@ -20,6 +20,7 @@ import {
   BookOpen,
 } from 'lucide-react';
 import CreateEventModal from '../components/CreateEventModal';
+import { AnimatedTabs, BorderBeam, NumberTicker, useAutoAnimateList } from '../components/ui/MotionKit';
 
 // Status badge helper
 function StatusBadge({ status }) {
@@ -58,6 +59,8 @@ export default function CoordinatorDashboard() {
   const [deleteConfirm, setDeleteConfirm]         = useState(null);
   const [rejectStudentId, setRejectStudentId]     = useState(null);
   const [rejectReason, setRejectReason]           = useState('');
+  const [eventsListRef]                           = useAutoAnimateList();
+  const [studentsListRef]                         = useAutoAnimateList();
 
   // Events belonging to this coordinator's department
   const coordEvents = events.filter(e => e.departmentId === activeDepartment.id);
@@ -100,6 +103,7 @@ export default function CoordinatorDashboard() {
 
       {/* Top Coordinator Banner */}
       <div className="glass-panel p-6 sm:p-8 relative overflow-hidden border-cyan-500/30">
+        <BorderBeam duration={12} />
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 relative z-10">
           <div>
             <div className="flex items-center gap-2 text-cyan-400 font-bold text-xs uppercase tracking-wider mb-2">
@@ -125,34 +129,16 @@ export default function CoordinatorDashboard() {
       </div>
 
       {/* Tab Navigation */}
-      <div className="flex items-center gap-2 border-b border-white/10 pb-3">
-        <button
-          onClick={() => setActiveTab('events')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition ${
-            activeTab === 'events'
-              ? 'bg-cyan-600 text-white shadow-lg shadow-cyan-500/30'
-              : 'bg-white/5 text-gray-400 hover:bg-white/10'
-          }`}
-        >
-          <Calendar className="w-4 h-4" />
-          <span>Events ({coordEvents.length})</span>
-        </button>
-        <button
-          onClick={() => setActiveTab('students')}
-          className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition ${
-            activeTab === 'students'
-              ? 'bg-cyan-600 text-white shadow-lg shadow-cyan-500/30'
-              : 'bg-white/5 text-gray-400 hover:bg-white/10'
-          }`}
-        >
-          <GraduationCap className="w-4 h-4" />
-          <span>Student Approvals</span>
-          {pendingStudents.length > 0 && (
-            <span className="bg-amber-500 text-slate-950 font-extrabold text-[10px] w-5 h-5 rounded-full flex items-center justify-center">
-              {pendingStudents.length}
-            </span>
-          )}
-        </button>
+      <div className="border-b border-white/10 pb-3">
+        <AnimatedTabs
+          layoutId="coordActiveTab"
+          activeKey={activeTab}
+          onChange={setActiveTab}
+          tabs={[
+            { key: 'events', label: `Events (${coordEvents.length})`, icon: Calendar },
+            { key: 'students', label: 'Student Approvals', icon: GraduationCap, badge: pendingStudents.length },
+          ]}
+        />
       </div>
 
       {/* ══════════ EVENTS TAB ══════════ */}
@@ -163,14 +149,14 @@ export default function CoordinatorDashboard() {
             <div className="glass-panel p-4 flex items-center justify-between border-cyan-500/20">
               <div>
                 <span className="text-xs text-gray-400 block font-medium">Department Events</span>
-                <strong className="text-2xl font-extrabold text-white font-heading">{coordEvents.length}</strong>
+                <strong className="text-2xl font-extrabold text-white font-heading"><NumberTicker value={coordEvents.length} /></strong>
               </div>
               <Calendar className="w-8 h-8 text-cyan-400 opacity-60" />
             </div>
             <div className="glass-panel p-4 flex items-center justify-between border-emerald-500/20">
               <div>
                 <span className="text-xs text-gray-400 block font-medium">Total Registered Attendees</span>
-                <strong className="text-2xl font-extrabold text-emerald-300 font-heading">{deptBookings.length}</strong>
+                <strong className="text-2xl font-extrabold text-emerald-300 font-heading"><NumberTicker value={deptBookings.length} /></strong>
               </div>
               <Users className="w-8 h-8 text-emerald-400 opacity-60" />
             </div>
@@ -178,7 +164,7 @@ export default function CoordinatorDashboard() {
               <div>
                 <span className="text-xs text-gray-400 block font-medium">Pending HOD Review</span>
                 <strong className="text-2xl font-extrabold text-amber-300 font-heading">
-                  {coordEvents.filter(e => e.status === 'pending_verification').length}
+                  <NumberTicker value={coordEvents.filter(e => e.status === 'pending_verification').length} />
                 </strong>
               </div>
               <Clock className="w-8 h-8 text-amber-400 opacity-60" />
@@ -202,7 +188,7 @@ export default function CoordinatorDashboard() {
                 </button>
               </div>
             ) : (
-              <div className="space-y-3">
+              <div ref={eventsListRef} className="space-y-3">
                 {coordEvents.map((evt) => {
                   const bookedCount  = getBookedCount(evt.id);
                   const isExpanded   = expandedEventId === evt.id;
@@ -377,7 +363,7 @@ export default function CoordinatorDashboard() {
                 <p className="text-xs">All student requests for {activeDepartment.shortName} have been processed.</p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div ref={studentsListRef} className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {pendingStudents.map((s) => (
                   <div key={s.id} className="glass-panel p-5 border-amber-500/30 space-y-3">
                     <div className="flex items-center justify-between">

@@ -12,6 +12,7 @@ import {
   Pencil,
 } from 'lucide-react';
 import CreateEventModal from '../components/CreateEventModal';
+import { AnimatedTabs, BorderBeam, useAutoAnimateList } from '../components/ui/MotionKit';
 
 export default function HodDashboard() {
   const {
@@ -28,6 +29,7 @@ export default function HodDashboard() {
   const [remarkInput, setRemarkInput] = useState('');
   const [selectedVerifyEvent, setSelectedVerifyEvent] = useState(null);
   const [editingEvent, setEditingEvent] = useState(null);
+  const [queueListRef] = useAutoAnimateList();
 
   const deptEvents      = events.filter(e => e.departmentId === activeDepartment.id);
   const pendingEvents   = deptEvents.filter(e => e.status === 'pending_verification');
@@ -58,6 +60,7 @@ export default function HodDashboard() {
 
       {/* Top HOD Banner */}
       <div className="glass-panel p-6 sm:p-8 relative overflow-hidden border-indigo-500/30">
+        <BorderBeam duration={12} />
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 relative z-10">
           <div>
             <div className="flex items-center gap-2 text-indigo-400 font-bold text-xs uppercase tracking-wider mb-2">
@@ -79,31 +82,18 @@ export default function HodDashboard() {
       </div>
 
       {/* Sub Navigation */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-white/10 pb-3">
-        {[
-          { key: 'verification', label: 'Verification Queue', icon: Clock, badge: pendingEvents.length },
-          { key: 'published',    label: `Live Events (${publishedEvents.length})`, icon: CheckCircle2 },
-          { key: 'rejected',     label: `Rejected (${rejectedEvents.length})`, icon: XCircle },
-          { key: 'coordinators', label: `Coordinators (${deptCoordinators.length})`, icon: UserCheck },
-        ].map(({ key, label, icon: Icon, badge }) => (
-          <button
-            key={key}
-            onClick={() => setActiveSubTab(key)}
-            className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition ${
-              activeSubTab === key
-                ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-500/30'
-                : 'bg-white/5 text-gray-400 hover:bg-white/10'
-            }`}
-          >
-            <Icon className="w-4 h-4" />
-            <span>{label}</span>
-            {badge > 0 && (
-              <span className="bg-amber-500 text-slate-950 font-extrabold text-[10px] w-5 h-5 rounded-full flex items-center justify-center">
-                {badge}
-              </span>
-            )}
-          </button>
-        ))}
+      <div className="border-b border-white/10 pb-3">
+        <AnimatedTabs
+          layoutId="hodActiveTab"
+          activeKey={activeSubTab}
+          onChange={setActiveSubTab}
+          tabs={[
+            { key: 'verification', label: 'Verification Queue', icon: Clock, badge: pendingEvents.length },
+            { key: 'published',    label: `Live Events (${publishedEvents.length})`, icon: CheckCircle2 },
+            { key: 'rejected',     label: `Rejected (${rejectedEvents.length})`, icon: XCircle },
+            { key: 'coordinators', label: `Coordinators (${deptCoordinators.length})`, icon: UserCheck },
+          ]}
+        />
       </div>
 
       {/* ── Verification Queue ── */}
@@ -121,7 +111,7 @@ export default function HodDashboard() {
               <p className="text-xs">No pending event verification requests for {activeDepartment.shortName}.</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div ref={queueListRef} className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {pendingEvents.map((evt) => (
                 <div key={evt.id} className="glass-panel p-6 border-amber-500/40 space-y-4">
                   <div className="flex items-center justify-between">

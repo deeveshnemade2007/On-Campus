@@ -1,17 +1,16 @@
 import React from 'react';
 import { usePortal } from '../context/PortalContext';
-import { 
-  Calendar, 
-  Clock, 
-  MapPin, 
-  Users, 
-  CheckCircle2, 
-  Clock3, 
+import { SpotlightCard, AnimeProgressBar, ShimmerButton } from './ui/MotionKit';
+import {
+  Calendar,
+  MapPin,
+  Users,
+  CheckCircle2,
+  Clock3,
   AlertCircle,
   Ticket,
   ChevronRight,
   ShieldAlert,
-  Sparkles
 } from 'lucide-react';
 
 export default function EventCard({ event, onSelectEvent, onBookClick, onVerifyClick }) {
@@ -23,7 +22,7 @@ export default function EventCard({ event, onSelectEvent, onBookClick, onVerifyC
 
   // Check if current logged in student has booked this event
   const isBookedByStudent = bookings.some(
-    b => b.eventId === event.id && b.studentEmail === studentProfile.email && b.status === 'Confirmed'
+    b => b.eventId === event.id && studentProfile?.email && b.studentEmail === studentProfile.email && b.status === 'Confirmed'
   );
 
   const getStatusBadge = () => {
@@ -52,7 +51,7 @@ export default function EventCard({ event, onSelectEvent, onBookClick, onVerifyC
   };
 
   return (
-    <div className="glass-panel glass-panel-interactive overflow-hidden flex flex-col justify-between group">
+    <SpotlightCard className="overflow-hidden flex flex-col justify-between group">
       
       {/* Top Media Banner */}
       <div className="relative h-48 w-full overflow-hidden bg-slate-900">
@@ -124,18 +123,16 @@ export default function EventCard({ event, onSelectEvent, onBookClick, onVerifyC
             </span>
           </div>
 
-          <div className="slot-progress-bg">
-            <div 
-              className={`slot-progress-fill ${
-                isFull 
-                  ? 'bg-rose-500' 
-                  : percentageBooked > 75 
-                  ? 'bg-amber-500' 
-                  : 'bg-gradient-to-r from-cyan-500 to-indigo-500'
-              }`}
-              style={{ width: `${percentageBooked}%` }}
-            />
-          </div>
+          <AnimeProgressBar
+            percentage={percentageBooked}
+            colorClass={
+              isFull
+                ? 'bg-rose-500'
+                : percentageBooked > 75
+                ? 'bg-amber-500'
+                : 'bg-gradient-to-r from-cyan-500 to-indigo-500'
+            }
+          />
         </div>
 
         {/* Action Button Row */}
@@ -163,18 +160,16 @@ export default function EventCard({ event, onSelectEvent, onBookClick, onVerifyC
                 <span>Slot Booked • View Ticket</span>
               </button>
             ) : (
-              <button
+              <ShimmerButton
                 disabled={isFull}
                 onClick={() => onBookClick(event)}
-                className={`w-full text-xs font-semibold rounded-xl py-2.5 px-3 flex items-center justify-center gap-2 transition ${
-                  isFull
-                    ? 'bg-gray-800 text-gray-500 cursor-not-allowed border border-gray-700'
-                    : 'btn-primary'
+                className={`w-full text-xs py-2.5 px-3 ${
+                  isFull ? '!bg-gray-800 !from-gray-800 !to-gray-800 text-gray-500' : ''
                 }`}
               >
                 <Ticket className="w-4 h-4" />
                 <span>{isFull ? 'Slots Filled' : 'Book Your Slot'}</span>
-              </button>
+              </ShimmerButton>
             )
           )}
 
@@ -190,6 +185,6 @@ export default function EventCard({ event, onSelectEvent, onBookClick, onVerifyC
           )}
         </div>
       </div>
-    </div>
+    </SpotlightCard>
   );
 }

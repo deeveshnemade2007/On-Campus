@@ -12,6 +12,8 @@ import {
   LogOut
 } from 'lucide-react';
 import RoleSelector from './RoleSelector';
+import RiveCampusBadge from './ui/RiveCampusBadge';
+import { Magnet, AnimatePresence } from './ui/MotionKit';
 
 export default function Header({ activeTab, setActiveTab }) {
   const {
@@ -125,15 +127,20 @@ export default function Header({ activeTab, setActiveTab }) {
             )}
 
             {/* Role Switcher & Lock Indicator Pill */}
-            <button
-              onClick={() => setIsRoleModalOpen(true)}
-              className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold border transition hover:scale-[1.02] ${badge.bg}`}
-              title="Click to Switch Portal (Requires Password)"
-            >
-              <BadgeIcon className="w-4 h-4" />
-              <span>{badge.title}</span>
-              <Lock className="w-3 h-3 opacity-60 ml-0.5" />
-            </button>
+            <div className="hidden md:block">
+              <RiveCampusBadge label="Live" />
+            </div>
+            <Magnet strength={0.14}>
+              <button
+                onClick={() => setIsRoleModalOpen(true)}
+                className={`flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold border transition hover:scale-[1.02] cursor-pointer ${badge.bg}`}
+                title="Click to Switch Portal (Requires Password)"
+              >
+                <BadgeIcon className="w-4 h-4" />
+                <span>{badge.title}</span>
+                <Lock className="w-3 h-3 opacity-60 ml-0.5" />
+              </button>
+            </Magnet>
 
             {/* Log Out Button */}
             {isAuthenticated && (
@@ -150,9 +157,11 @@ export default function Header({ activeTab, setActiveTab }) {
       </header>
 
       {/* Role & Password Auth Modal */}
-      {isRoleModalOpen && (
-        <RoleSelector onClose={() => setIsRoleModalOpen(false)} />
-      )}
+      <AnimatePresence>
+        {isRoleModalOpen && (
+          <RoleSelector onClose={() => setIsRoleModalOpen(false)} />
+        )}
+      </AnimatePresence>
     </>
   );
 }

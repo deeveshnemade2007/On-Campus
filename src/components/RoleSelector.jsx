@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { usePortal } from '../context/PortalContext';
 import { DIRECTOR_CREDENTIALS, COLLEGE_INFO } from '../data/mockData';
+import { SpringModal, ShimmerButton } from './ui/MotionKit';
 import {
   Crown,
   ShieldCheck,
@@ -185,8 +186,7 @@ export default function RoleSelector({ onClose }) {
   };
 
   return (
-    <div className="modal-overlay animate-fade-in">
-      <div className="glass-panel w-full max-w-2xl p-6 sm:p-8 relative border-cyan-500/40 shadow-2xl max-h-[92vh] overflow-y-auto">
+    <SpringModal onClose={onClose} className="border-cyan-500/40">
 
         {/* Close button */}
         <button
@@ -461,13 +461,13 @@ export default function RoleSelector({ onClose }) {
             </div>
 
             {/* Submit */}
-            <button
+            <ShimmerButton
               type="submit"
-              className="w-full btn-primary justify-center text-xs py-3 text-white font-bold shadow-lg shadow-cyan-500/20"
+              className="w-full text-xs py-3 font-bold"
             >
               <UserPlus className="w-4 h-4" />
               <span>Submit Registration for Coordinator Approval</span>
-            </button>
+            </ShimmerButton>
 
             {/* Back to Login */}
             <div className="text-center pt-1">
@@ -482,7 +482,6 @@ export default function RoleSelector({ onClose }) {
           </form>
         )}
 
-      </div>
-    </div>
+    </SpringModal>
   );
 }

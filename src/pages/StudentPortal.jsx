@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import EventCard from '../components/EventCard';
 import TicketModal from '../components/TicketModal';
+import { BorderBeam, BlurText, GsapStaggerGrid, useAutoAnimateList } from '../components/ui/MotionKit';
 import confetti from 'canvas-confetti';
 
 export default function StudentPortal({ activeTab, setActiveTab, onSelectEvent }) {
@@ -25,6 +26,7 @@ export default function StudentPortal({ activeTab, setActiveTab, onSelectEvent }
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [searchQuery, setSearchQuery]           = useState('');
   const [activeTicket, setActiveTicket]         = useState(null);
+  const [bookingsListRef]                       = useAutoAnimateList();
 
   // Guard: studentProfile is set only after an approved student logs in
   if (!studentProfile) return null;
@@ -92,7 +94,7 @@ export default function StudentPortal({ activeTab, setActiveTab, onSelectEvent }
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div ref={bookingsListRef} className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {myConfirmedBookings.map((b) => (
                 <div
                   key={b.id}
@@ -137,13 +139,14 @@ export default function StudentPortal({ activeTab, setActiveTab, onSelectEvent }
         <>
           {/* Hero Banner */}
           <div className="glass-panel p-6 sm:p-10 relative overflow-hidden border-cyan-500/30 bg-gradient-to-r from-slate-900 via-indigo-950/60 to-purple-950/40">
+            <BorderBeam duration={12} />
             <div className="absolute top-0 right-0 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
             <div className="relative z-10 max-w-3xl">
               <div className="flex items-center gap-2 text-cyan-400 font-bold text-xs uppercase tracking-wider mb-2">
                 <Flame className="w-4 h-4 text-amber-400 animate-pulse" /> On Campus Student Hub
               </div>
               <h1 className="text-3xl sm:text-4xl font-extrabold text-white font-heading leading-tight">
-                Discover College Events & Reserve Your Slot
+                <BlurText text="Discover College Events & Reserve Your Slot" />
               </h1>
               <p className="text-sm text-gray-300 mt-2 leading-relaxed">
                 Explore hackathons, technical masterclasses, robotics competitions, and seminars held across all 8 engineering departments.
@@ -226,7 +229,10 @@ export default function StudentPortal({ activeTab, setActiveTab, onSelectEvent }
               <p className="text-xs">No published events yet. Check back after the coordinator publishes events.</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <GsapStaggerGrid
+              triggerKey={`${selectedDept}-${selectedCategory}-${filteredEvents.length}`}
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+            >
               {filteredEvents.map((evt) => (
                 <EventCard
                   key={evt.id}
@@ -235,7 +241,7 @@ export default function StudentPortal({ activeTab, setActiveTab, onSelectEvent }
                   onBookClick={() => handleBookSlotClick(evt)}
                 />
               ))}
-            </div>
+            </GsapStaggerGrid>
           )}
         </>
       )}
